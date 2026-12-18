@@ -1,0 +1,18 @@
+{
+  "name": "BlueFlow — Personal Finance Tracker",
+  "short_name": "BlueFlow",
+  "description": "Pengelola keuangan pribadi modern dengan desain Blue Liquid Glass, dukungan akun bank, e-wallet, cash, investasi, dan anggaran bulanan.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF4FF",
+  "theme_color": "#3B82F6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
