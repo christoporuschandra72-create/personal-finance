@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Sans } from 'next/font/google';
 import './globals.css';
 import { FinanceProvider } from '@/context/FinanceContext';
+import type { SupabaseRuntimeConfig } from '@/lib/supabase/client';
+
+export const dynamic = 'force-dynamic';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -34,11 +37,30 @@ export const viewport: Viewport = {
   themeColor: '#3B82F6',
 };
 
+function resolveServerSupabaseConfig(): SupabaseRuntimeConfig {
+  const projectRef = process.env.SUPABASE_PROJECT_REF?.trim();
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    process.env.SUPABASE_URL?.trim() ||
+    (projectRef ? `https://${projectRef}.supabase.co` : '');
+
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.SUPABASE_ANON_KEY?.trim() ||
+    process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    '';
+
+  return { url, anonKey };
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const supabaseConfig = resolveServerSupabaseConfig();
+
   return (
     <html lang="id" className={dmSans.variable}>
       <body className="liquid-mesh-bg relative min-h-screen overflow-x-hidden text-slate-900 antialiased selection:bg-blue-500/20 selection:text-blue-900">
@@ -53,7 +75,7 @@ export default function RootLayout({
           <div className="absolute bottom-[-8%] right-[12%] h-80 w-80 rounded-full bg-cyan-300/35 blur-3xl" />
         </div>
 
-        <FinanceProvider>{children}</FinanceProvider>
+        <FinanceProvider initialSupabaseConfig={supabaseConfig}>{children}</FinanceProvider>
       </body>
     </html>
   );
