@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getStorageProvider } from '@/lib/storage';
-import { getSupabaseClient } from '@/lib/supabase/client';
+import { getSupabaseClient, type SupabaseRuntimeConfig } from '@/lib/supabase/client';
 import type {
   Account,
   AccountInput,
@@ -57,8 +57,17 @@ const FinanceContext = createContext<FinanceContextValue | undefined>(undefined)
 
 const HIDE_BALANCE_KEY = 'blueflow_hide_balances';
 
-export function FinanceProvider({ children }: { children: React.ReactNode }) {
-  const storage = useMemo(() => getStorageProvider(), []);
+export function FinanceProvider({
+  children,
+  initialSupabaseConfig,
+}: {
+  children: React.ReactNode;
+  initialSupabaseConfig?: SupabaseRuntimeConfig;
+}) {
+  const storage = useMemo(
+    () => getStorageProvider(initialSupabaseConfig),
+    [initialSupabaseConfig]
+  );
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
