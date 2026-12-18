@@ -37,19 +37,60 @@ export const viewport: Viewport = {
   themeColor: '#3B82F6',
 };
 
-function resolveServerSupabaseConfig(): SupabaseRuntimeConfig {
-  const projectRef = process.env.SUPABASE_PROJECT_REF?.trim();
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    process.env.SUPABASE_URL?.trim() ||
-    (projectRef ? `https://${projectRef}.supabase.co` : '');
+function cleanEnv(val?: string): string {
+  return val ? val.trim().replace(/^["']|["']$/g, '') : '';
+}
 
-  const anonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    process.env.SUPABASE_ANON_KEY?.trim() ||
-    process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    '';
+function findEnvValue(
+  entries: [string, string | undefined][],
+  exactNames: string[],
+  predicate: (upperKey: string, value: string) => boolean
+): string {
+  const byKey = new Map(entries);
+  for (const name of exactNames) {
+    const val = cleanEnv(byKey.get(name));
+    if (val) return val;
+  }
+  for (const [key, raw] of entries) {
+    const val = cleanEnv(raw);
+    if (!val) continue;
+    if (predicate(key.toUpperCase(), val)) return val;
+  }
+  return '';
+}
+
+function resolveServerSupabaseConfig(): SupabaseRuntimeConfig {
+  const entries = Object.entries(process.env);
+
+  let url = findEnvValue(
+    entries,
+    ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_URL'],
+    (k, v) => k.includes('SUPABASE') && k.endsWith('_URL') && v.startsWith('http')
+  );
+
+  if (!url) {
+    const projectRef = findEnvValue(
+      entries,
+      ['SUPABASE_PROJECT_REF'],
+      (k) => k.includes('SUPABASE') && k.endsWith('PROJECT_REF')
+    );
+    if (projectRef) {
+      url = `https://${projectRef}.supabase.co`;
+    }
+  }
+
+  const anonKey = findEnvValue(
+    entries,
+    [
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+      'SUPABASE_ANON_KEY',
+      'SUPABASE_PUBLISHABLE_KEY',
+    ],
+    (k) =>
+      k.includes('SUPABASE') &&
+      (k.endsWith('_ANON_KEY') || k.endsWith('_PUBLISHABLE_KEY'))
+  );
 
   return { url, anonKey };
 }
